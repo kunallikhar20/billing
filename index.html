@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Ravi Saoji Family Restaurant Billing</title>
+    <meta name="description" content="A specialized billing application for Ravi Saoji Family Restaurant featuring table management, quick menu ordering, and thermal printing support." />
+    <meta property="og:title" content="Ravi Saoji Family Restaurant Billing" />
+    <meta property="og:description" content="A specialized billing application for Ravi Saoji Family Restaurant featuring table management, quick menu ordering, and thermal printing support." />
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ravi Saoji">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3443/3443338.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/192/3443/3443338.png">
+    
+    <!-- Tailwind CSS Play CDN - Critical for rendering utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              montserrat: ['Montserrat', 'sans-serif'],
+              playfair: ['Playfair Display', 'serif'],
+              baskerville: ['Libre Baskerville', 'serif'],
+            },
+          },
+        },
+      }
+    </script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Playfair+Display:ital,wght@0,900;1,900&family=Montserrat:wght@300;400;700;900&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-gray-100">
+    <div id="root"></div>
+
+    <!-- Application Entry Point -->
+    <script type="module" src="/index.tsx"></script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          const hadController = Boolean(navigator.serviceWorker.controller);
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (hadController && !refreshing) {
+              refreshing = true;
+              window.location.reload();
+            }
+          });
+          navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .then(reg => {
+              reg.update().catch(() => {});
+              reg.onupdatefound = () => {
+                const installingWorker = reg.installing;
+                if (installingWorker) {
+                  installingWorker.onstatechange = () => {
+                    if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                      installingWorker.postMessage({ action: 'SKIP_WAITING' });
+                    }
+                  };
+                }
+              };
+            })
+            .catch(err => console.warn('SW registration:', err));
+        });
+      }
+    </script>
+  </body>
+</html>

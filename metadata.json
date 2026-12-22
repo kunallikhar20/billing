@@ -1,0 +1,8 @@
+{
+  "name": "Remix Ravi__Saoji___Bhojnalay_Billing",
+  "description": "A specialized billing application for Ravi Saoji Bhojnalay featuring table management, quick menu ordering, and thermal printing support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

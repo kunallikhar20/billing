@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "LiveState": {
+      "title": "LiveState",
+      "description": "Active dining floor table orders and daily summary stats",
+      "type": "object",
+      "properties": {
+        "orders": {
+          "type": "object",
+          "description": "Map of table keys to order item arrays"
+        },
+        "dailyStats": {
+          "type": "object",
+          "description": "Daily revenue and bill count summary"
+        },
+        "billNo": {
+          "type": "number",
+          "description": "Current sequential bill number"
+        },
+        "financePurgeVersion": {
+          "type": "number",
+          "description": "Version marker for one-time finance purge"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp when live state was last saved"
+        }
+      }
+    },
+    "MenuCatalog": {
+      "title": "MenuCatalog",
+      "description": "Catalog of available food items and variant prices",
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "List of menu items with variants"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp when menu was updated"
+        }
+      }
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Completed bill transaction record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Unique transaction ID"
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO string date of transaction"
+        },
+        "total": {
+          "type": "number",
+          "description": "Total amount billed"
+        },
+        "floor": {
+          "type": "string",
+          "description": "Floor or dining area name"
+        },
+        "tableId": {
+          "type": "string",
+          "description": "Table ID or Parcel indicator"
+        },
+        "groupId": {
+          "type": "number",
+          "description": "Optional table split group ID"
+        },
+        "items": {
+          "type": "array",
+          "description": "Items included in bill"
+        }
+      },
+      "required": ["id", "date", "total", "floor", "items"]
+    },
+    "MonthlySaleRecord": {
+      "title": "MonthlySaleRecord",
+      "description": "Monthly aggregated sales and floor breakdown",
+      "type": "object",
+      "properties": {
+        "monthKey": {
+          "type": "string",
+          "description": "YYYY-MM key"
+        },
+        "monthName": {
+          "type": "string",
+          "description": "Formatted month and year"
+        },
+        "totalRevenue": {
+          "type": "number",
+          "description": "Total monthly revenue"
+        },
+        "totalBills": {
+          "type": "number",
+          "description": "Total bills generated"
+        },
+        "floorBreakdown": {
+          "type": "object",
+          "description": "Breakdown of revenue per floor"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["monthKey", "monthName", "totalRevenue", "totalBills"]
+    }
+  },
+  "firestore": {
+    "/restaurant_system/live_state": {
+      "schema": {
+        "$ref": "#/entities/LiveState"
+      },
+      "description": "Active dining floor table orders, daily stats, and sequential bill number"
+    },
+    "/restaurant_system/menu_catalog": {
+      "schema": {
+        "$ref": "#/entities/MenuCatalog"
+      },
+      "description": "Catalog of available menu items and variant prices"
+    },
+    "/transactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/Transaction"
+      },
+      "description": "Individual sales transaction history logs"
+    },
+    "/monthly_sales/{monthKey}": {
+      "schema": {
+        "$ref": "#/entities/MonthlySaleRecord"
+      },
+      "description": "Monthly sales summary records"
+    }
+  }
+}

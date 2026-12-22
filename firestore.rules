@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Validation Helpers ----
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMonthKey(monthKey) {
+      return monthKey is string && monthKey.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    function isValidDailyStats(stats) {
+      return stats is map
+        && stats.keys().hasAll(['totalRevenue', 'totalBills'])
+        && stats.keys().hasOnly(['totalRevenue', 'totalBills'])
+        && stats.totalRevenue is number
+        && stats.totalRevenue >= 0
+        && stats.totalBills is number
+        && stats.totalBills >= 0;
+    }
+
+    function isValidLiveState(data) {
+      return data.keys().hasOnly(['orders', 'dailyStats', 'billNo', 'financePurgeVersion', 'updatedAt'])
+        && (!('orders' in data) || (data.orders is map && data.orders.size() <= 200))
+        && (!('dailyStats' in data) || isValidDailyStats(data.dailyStats))
+        && (!('billNo' in data) || (data.billNo is number && data.billNo >= 1))
+        && (!('financePurgeVersion' in data) || (data.financePurgeVersion is number && data.financePurgeVersion >= 0))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidMenuCatalog(data) {
+      return data.keys().hasAll(['items'])
+        && data.keys().hasOnly(['items', 'updatedAt'])
+        && data.items is list
+        && data.items.size() <= 500
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'date', 'total', 'floor', 'items'])
+        && data.keys().hasOnly(['id', 'date', 'total', 'floor', 'tableId', 'groupId', 'items'])
+        && data.id is number
+        && data.date is string && data.date.size() <= 64
+        && data.total is number && data.total >= 0
+        && data.floor is string && data.floor.size() <= 64
+        && (!('tableId' in data) || (data.tableId is string && data.tableId.size() <= 64))
+        && (!('groupId' in data) || (data.groupId is number && data.groupId >= 0))
+        && data.items is list && data.items.size() <= 200;
+    }
+
+    function isValidMonthlySale(data, monthKey) {
+      return data.keys().hasAll(['monthKey', 'monthName', 'totalRevenue', 'totalBills'])
+        && data.keys().hasOnly(['monthKey', 'monthName', 'totalRevenue', 'totalBills', 'floorBreakdown', 'lastUpdated'])
+        && data.monthKey is string && data.monthKey == monthKey
+        && data.monthName is string && data.monthName.size() <= 64
+        && data.totalRevenue is number && data.totalRevenue >= 0
+        && data.totalBills is number && data.totalBills >= 0
+        && (!('floorBreakdown' in data) || (data.floorBreakdown is map && data.floorBreakdown.size() <= 20))
+        && (!('lastUpdated' in data) || (data.lastUpdated is string && data.lastUpdated.size() <= 64));
+    }
+
+    // ---- Active POS Collections (Direct Multi-Device Sync, No Login Gate) ----
+    // Live orders, daily stats, and sequential bill number
+    match /restaurant_system/live_state {
+      allow get: if true;
+      allow create, update: if isValidLiveState(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Menu catalog
+    match /restaurant_system/menu_catalog {
+      allow get: if true;
+      allow create, update: if isValidMenuCatalog(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Legacy auth_config explicitly closed
+    match /restaurant_system/auth_config {
+      allow read, write: if false;
+    }
+
+    // Transaction history
+    match /transactions/{txId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(txId) && isValidTransaction(request.resource.data);
+      allow delete: if isValidId(txId);
+    }
+
+    // Monthly sales aggregates
+    match /monthly_sales/{monthKey} {
+      allow get, list: if true;
+      allow create, update: if isValidMonthKey(monthKey) && isValidMonthlySale(request.resource.data, monthKey);
+      allow delete: if isValidMonthKey(monthKey);
+    }
+  }
+}

@@ -1,0 +1,14 @@
+
+{
+  "appId": "com.ravisaoji.billing",
+  "appName": "Ravi Saoji Billing",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true,
+    "screenOrientation": "landscape"
+  }
+}

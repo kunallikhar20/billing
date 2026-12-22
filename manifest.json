@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Ravi Saoji Family Restaurant Billing",
+  "short_name": "Ravi Saoji",
+  "description": "Professional Billing Application for Ravi Saoji Family Restaurant with Table Management, Menu Ordering, and Thermal Printing.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#ea580c",
+  "orientation": "any",
+  "categories": ["business", "productivity", "food"],
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/192/3443/3443338.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3443/3443338.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3443/3443338.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
